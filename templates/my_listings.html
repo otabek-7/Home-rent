@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}HomeRentUz | {{ t.my_listings }}{% endblock %}
+
+{% block content %}
+  <section class="dashboard-hero">
+    <div class="container dashboard-hero-inner">
+      <div>
+        <p class="eyebrow">{{ t.my_listings }}</p>
+        <h1 class="hero-title">{{ t.my_listings_title }}</h1>
+        <p class="hero-sub">{{ t.my_listings_sub }}</p>
+      </div>
+      <div class="dashboard-actions">
+        <a class="btn ghost" href="{% url 'post' %}{{ lang_query }}">{{ t.post }}</a>
+        <a class="btn solid" href="{% url 'rent' %}{{ lang_query }}">{{ t.view_rentals }}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <div class="container">
+      <div class="dash-settings">
+        <div class="dash-card wide settings-shell">
+          <div class="settings-column">
+            <h3 class="dash-settings-title">Profil</h3>
+            <p class="dash-settings-sub">Avatar</p>
+            <form method="post" enctype="multipart/form-data" class="dash-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="upload_avatar" />
+              <div class="avatar-preview">
+                {% if profile.avatar %}
+                  <img src="{{ profile.avatar.url }}" alt="Avatar" />
+                {% else %}
+                  <div class="avatar-fallback">
+                  {{ user.get_full_name|default:user.email|default:user.username|slice:":1"|upper }}
+                </div>
+              {% endif %}
+              </div>
+              <div class="upload-inline">
+                <label class="upload-btn" for="avatar">Rasm tanlash</label>
+                <span class="upload-note">Fayl tanlang, so‘ng saqlang.</span>
+              </div>
+              <input id="avatar" name="avatar" type="file" accept="image/*" />
+              <button class="btn solid" type="submit">Saqlash</button>
+              {% if avatar_success %}
+                <p class="feedback-alert success">Avatar yangilandi.</p>
+              {% elif avatar_error %}
+                <p class="feedback-alert error">{{ avatar_error }}</p>
+              {% endif %}
+            </form>
+          </div>
+
+          <div class="settings-column">
+            <h3 class="dash-settings-title">Parol</h3>
+            <p class="dash-settings-sub">Parolni yangilash</p>
+            <form method="post" class="dash-form card-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="change_password" />
+              <label class="field-label" for="id_old_password">Old password</label>
+              {{ password_form.old_password }}
+              <label class="field-label" for="id_new_password1">New password</label>
+              {{ password_form.new_password1 }}
+              <label class="field-label" for="id_new_password2">New password confirmation</label>
+              {{ password_form.new_password2 }}
+              <div class="settings-actions">
+                <button class="btn solid" type="submit">Saqlash</button>
+                <a class="btn ghost" href="{% url 'account_logout' %}{{ lang_query }}">Chiqish</a>
+              </div>
+              {% if password_form.errors %}
+                <p class="feedback-alert error">{{ password_form.errors|join:", " }}</p>
+              {% elif password_success %}
+                <p class="feedback-alert success">Parol yangilandi.</p>
+              {% endif %}
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {% if listings %}
+        <div class="dashboard-grid">
+          {% for item in listings %}
+            <article class="dash-card">
+              <div class="dash-card-header">
+                <div class="dash-avatar">{{ item.title|default:"?"|slice:":1"|upper }}</div>
+                <div>
+                  <p class="dash-title">{{ item.title|default:"(untitled)" }}</p>
+                  <p class="dash-meta">
+                    {{ item.district }} • {{ t.my_listings_price }}: ${{ item.price }}
+                  </p>
+                </div>
+              </div>
+              <div class="dash-card-body">
+                <p class="dash-status"><span>{{ t.my_listings_status }}:</span> {{ item.status }}</p>
+                {% if item.updated %}
+                  <p class="dash-updated">
+                    {{ t.my_listings_updated }}: {{ item.updated|date:"d M, Y H:i" }}
+                  </p>
+                {% endif %}
+              </div>
+              <div class="dash-actions">
+                <a class="card-btn" href="{% url 'listing_detail' item.id %}{{ lang_query }}">{{ t.view_rentals }}</a>
+                <a class="card-btn muted" href="{% url 'post' %}{{ lang_query }}">{{ t.post }}</a>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <p>{{ t.my_listings_empty }}</p>
+          <a class="btn solid" href="{% url 'post' %}{{ lang_query }}">{{ t.my_listings_cta }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

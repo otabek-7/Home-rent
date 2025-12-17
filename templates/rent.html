@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}HomeRentUz | Rent{% endblock %}
+{% block content %}
+  <section class="rent-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title">{{ t.available_title }}</h1>
+          <p class="section-subtitle">
+            {{ t.available_sub }}
+          </p>
+        </div>
+        <div class="showing">Showing {{ total }} properties</div>
+      </div>
+
+      <div class="rent-layout">
+        <aside class="filters-card">
+          <form id="filters-form" method="get">
+            <input type="hidden" name="lang" value="{{ lang }}" />
+            <header class="filters-header">
+              <div class="filter-icon" aria-hidden="true">F</div>
+              <div>
+                <p class="filters-title">{{ t.filters_title }}</p>
+                <p class="filters-subtitle">{{ t.filters_sub }}</p>
+              </div>
+            </header>
+
+            <label class="input-label" for="district">{{ t.district }}</label>
+            <div class="input-field">
+              <select id="district" name="district">
+                <option value="">{{ t.all_districts }}</option>
+                {% for district in districts %}
+                  <option value="{{ district }}" {% if filters.district == district %}selected{% endif %}>
+                    {{ district }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <label class="input-label">{{ t.price_range }}</label>
+            <div class="price-row">
+              <div class="input-field">
+                <input
+                  type="number"
+                  id="minPrice"
+                  name="minPrice"
+                  min="0"
+                  placeholder="Min"
+                  value="{{ filters.min_price }}"
+                />
+              </div>
+              <div class="input-field">
+                <input
+                  type="number"
+                  id="maxPrice"
+                  name="maxPrice"
+                  min="0"
+                  placeholder="Max"
+                  value="{{ filters.max_price }}"
+                />
+              </div>
+            </div>
+
+            <label class="input-label">{{ t.rooms }}</label>
+            <div class="room-chips">
+              <label class="chip">
+                <input type="radio" name="rooms" value="1" {% if filters.rooms == '1' %}checked{% endif %}/>
+                <span>1</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="2" {% if filters.rooms == '2' %}checked{% endif %}/>
+                <span>2</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="3" {% if filters.rooms == '3' %}checked{% endif %}/>
+                <span>3</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="4" {% if filters.rooms == '4' %}checked{% endif %}/>
+                <span>4+</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="rooms" value="" {% if not filters.rooms %}checked{% endif %}/>
+                <span>Any</span>
+              </label>
+            </div>
+
+            <label class="checkbox">
+              <input type="checkbox" id="verifiedOnly" name="verifiedOnly" {% if filters.verified_only %}checked{% endif %}/>
+              <span>{{ t.only_verified }}</span>
+            </label>
+
+            <button class="btn solid full" type="submit">{{ t.apply_filters }}</button>
+          </form>
+        </aside>
+
+        <section class="listings-area" aria-live="polite">
+          <div class="listings-grid">
+            {% if listings %}
+              {% for listing in listings %}
+                <article class="listing-card">
+                  <div class="listing-media">
+                    <img src="{{ listing.image }}" alt="{{ listing.title }}" loading="lazy" />
+                    {% if listing.verified_owner %}
+                      <span class="badge">Verified owner</span>
+                    {% endif %}
+                  </div>
+                  <div class="listing-body">
+                    <p class="price">${{ listing.price }}/month</p>
+                    <p class="location">
+                      {% if listing.location %}
+                        {{ listing.location }}
+                      {% else %}
+                        {{ listing.district }}, {{ listing.metro }}
+                      {% endif %}
+                    </p>
+                  <div class="meta">
+                    <span>📐 {{ listing.area }} m²</span>
+                    <span>🛏 {{ listing.rooms }} rooms</span>
+                  </div>
+                  <div class="listing-actions">
+                    {% if listing.pk %}
+                      <a class="card-btn" href="{% url 'listing_detail' listing.pk %}{{ lang_query }}">{{ t.view_rentals }}</a>
+                      {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'toggle_wish' listing.pk %}{{ lang_query }}">
+                          {% csrf_token %}
+                          <button
+                            class="wish-icon-btn {% if listing.pk in wished_ids %}saved{% endif %}"
+                            type="submit"
+                            aria-label="{% if listing.pk in wished_ids %}{{ t.saved }}{% else %}{{ t.save }}{% endif %}"
+                          >
+                            {% if listing.pk in wished_ids %}
+                              ♥
+                            {% else %}
+                              ♡
+                            {% endif %}
+                          </button>
+                        </form>
+                      {% endif %}
+                    {% else %}
+                      <a class="card-btn" href="#">{{ t.view_rentals }}</a>
+                    {% endif %}
+                  </div>
+                </div>
+                </article>
+              {% endfor %}
+            {% else %}
+              <p class="empty-state">
+                {{ t.no_results }}
+              </p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+{% endblock %}
